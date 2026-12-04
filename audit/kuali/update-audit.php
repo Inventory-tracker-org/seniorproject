@@ -35,6 +35,34 @@ try {
         $_SESSION['data']
         as $index => $asset
     ) {
+
+        $checkDisposed = "
+            SELECT
+                asset_status
+            FROM asset_info
+            WHERE asset_tag = :tag
+            LIMIT 1
+        ";
+
+        $stmt = $dbh->prepare($checkDisposed);
+        $stmt->execute([':tag' => $tag]);
+        $disposed = $stmt->fetch(PDO::FETCH_ASSOC);
+        $removedAssets = false;
+
+        if (
+            $disposed['asset_status'] === 'Disposed'
+        ) {
+            // If the asset is disposed, delete from audit
+            unset($_SESSION['data'][$index]);
+            $removedAssets = true;
+            continue;
+        }
+
+        if ($removedAssets) {
+            //  Reindex the array after removing disposed assets
+            $_SESSION['data'] = array_values($_SESSION['data']);
+        }
+
         $status =
             (string)(
                 $asset['Tag Status'] ??
@@ -65,25 +93,6 @@ try {
             continue;
         }
 
-        $checkDisposed = "
-            SELECT
-                asset_status
-            FROM asset_info
-            WHERE asset_tag = :tag
-            LIMIT 1
-        ";
-
-        $stmt = $dbh->prepare($checkDisposed);
-        $stmt->execute([':tag' => $tag]);
-        $disposed = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if (
-            $disposed['asset_status'] === 'Disposed'
-        ) {
-            // If the asset is disposed, delete from audit
-            unset($_SESSION['data'][$index]);
-            continue;
-        }
 
         //Check-outs are GLOBAL.
 
