@@ -13,8 +13,8 @@ try {
     $audited_with = $result['audited_with'];
     $index = 0;
     $dept = '';
-    while (!preg_match('/^D\d+/', $dept, $matches)) {
-        $dept = $_SESSION['data'][$index]["Dept"];
+    if (!preg_match('/^D\d+/', $dept, $matches)) {
+        $dept = $_SESSION['info'][4] ?? '';
     }
     if (empty($dept)) {
         echo json_encode(['status' => 'failure', "Message" => 'Fail on dept ID grabbing']);
@@ -30,13 +30,13 @@ try {
         'SPA'  => 7,
         'oSPA'  => 9
     };
-    foreach ($audit_data as $index=>$tag) {
+    foreach ($audit_data as $index => $tag) {
         if (!in_array($tag['Tag Status'], ['Found', 'Extra'])) {
             continue;
         }
         $insert_q = "INSERT INTO audited_asset (dept_id, audit_id, asset_tag, note, room_tag) VALUES (?, ?, ?, ?, ?) ON CONFLICT (dept_id, audit_id, asset_tag) DO UPDATE SET note = EXCLUDED.note";
         $stmt = $dbh->prepare($insert_q);
-        $stmt->execute([$dept,$audit_id, $tag['Tag Number'], $tag['Found Note'], $tag['Room Tag']]);
+        $stmt->execute([$dept, $audit_id, $tag['Tag Number'], $tag['Found Note'], $tag['Room Tag']]);
     }
 
 
@@ -71,7 +71,7 @@ try {
             try {
                 $update_q = "UPDATE audit_history SET audited_with = :with, finished_at = CURRENT_TIMESTAMP, auditor = :auditor, audit_data = :audit_data WHERE audit_id = :audit_id AND dept_id = :dept_id";
                 $update_stmt = $dbh->prepare($update_q);
-                $update_stmt->execute([":with"=>$audited_with, ":audit_id" => $id, ":dept_id" => $result['dept_id'], ":auditor" => $auditor, ":audit_data" => $audited_asset_json]);
+                $update_stmt->execute([":with" => $audited_with, ":audit_id" => $id, ":dept_id" => $result['dept_id'], ":auditor" => $auditor, ":audit_data" => $audited_asset_json]);
             } catch (PDOException $e) {
                 echo json_encode(['status' => 'failure', "Message" => 'Fail on update ' . $e->getMessage()]);
                 exit;
@@ -99,4 +99,3 @@ try {
     echo json_encode(['status' => 'failed', 'Error' => $e->getMessage()]);
     exit;
 }
-
