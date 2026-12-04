@@ -35,6 +35,24 @@ try {
         $_SESSION['data']
         as $index => $asset
     ) {
+        $status =
+            (string)(
+                $asset['Tag Status'] ??
+                ''
+            );
+
+        if (
+            in_array(
+                $status,
+                [
+                    'Found',
+                    'Extra'
+                ],
+                true
+            )
+        ) {
+            continue;
+        }
 
         $tag = trim(
             (string)(
@@ -58,41 +76,14 @@ try {
         $stmt = $dbh->prepare($checkDisposed);
         $stmt->execute([':tag' => $tag]);
         $disposed = $stmt->fetch(PDO::FETCH_ASSOC);
-        $removedAssets = false;
 
         if (
             $disposed['asset_status'] === 'Disposed'
         ) {
             // If the asset is disposed, delete from audit
             unset($_SESSION['data'][$index]);
-            $removedAssets = true;
             continue;
         }
-
-        if ($removedAssets) {
-            //  Reindex the array after removing disposed assets
-            $_SESSION['data'] = array_values($_SESSION['data']);
-        }
-
-        $status =
-            (string)(
-                $asset['Tag Status'] ??
-                ''
-            );
-
-        if (
-            in_array(
-                $status,
-                [
-                    'Found',
-                    'Extra'
-                ],
-                true
-            )
-        ) {
-            continue;
-        }
-
 
         //Check-outs are GLOBAL.
 
