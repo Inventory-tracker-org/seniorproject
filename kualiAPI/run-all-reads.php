@@ -1435,7 +1435,7 @@ function psr()
                 }
                 $tags[] = trim((string)$tag);
             }
-
+            /*
             foreach ($tags as $tag) {
                 echo "<br>Tag " . $tag . "<br>";
                 $select_q = "SELECT 1 FROM asset_info WHERE asset_tag = :tag AND asset_status = 'In Service'";
@@ -1447,6 +1447,16 @@ function psr()
                     $update_stmt->execute([":tag" => $tag]);
                 }
             }
+                */
+        }
+        if (!empty($tags)) {
+            echo "<br>Tags found: " . implode(", ", $tags) . "<br>";
+            $placeholders = implode(',', array_fill(0, count($tags), '?'));
+            $update_q = "UPDATE asset_info SET asset_status = 'Disposed' WHERE asset_tag IN ($placeholders) AND asset_status = 'In Service'";
+            $update_stmt = $dbh->prepare($update_q);
+            $update_stmt->execute($tags);
+        } else {
+            echo "<br>No tags found for this edge<br>";
         }
         $update_kuali = "UPDATE kuali_table SET psr_time = :time";
         $update_stmt = $dbh->prepare($update_kuali);
