@@ -1418,19 +1418,34 @@ function psr()
     try {
         foreach ($edges as $index => $edge) {
             $raw_ms++;
-            $tag_data = $edge['node']['data']['W_Uw0hSpff']['data'];
-            foreach ($tag_data as $data) {
-                $tag = $data['data']['yks38VOkzw'];
+            $tags = [];
+            $tag_data = $edge['node']['data']['W_Uw0hSpff']['data'] ?? null;
+
+            if (!is_array($tag_data)) {
+                echo "<br>Tag data is not an array<br>";
+                continue;
             }
 
-            echo "<br>Tag " . $tag . "<br>";
-            $select_q = "SELECT 1 FROM asset_info WHERE asset_tag = :tag AND asset_status = 'In Service'";
-            $select_stmt = $dbh->prepare($select_q);
-            $select_stmt->execute([":tag" => $tag]);
-            if ($select_stmt->rowCount() === 1) {
-                $update_q = "UPDATE asset_info SET asset_status = 'Disposed' WHERE asset_tag = :tag";
-                $update_stmt = $dbh->prepare($update_q);
-                $update_stmt->execute([":tag" => $tag]);
+            foreach ($tag_data as $data) {
+                $tag = $data['data']['yks38VOkzw'];
+
+                if ($tag === null || trim((string)$tag) === '') {
+                    echo "<br>Tag field empty<br>";
+                    continue;
+                }
+                $tags[] = trim((string)$tag);
+            }
+
+            foreach ($tags as $tag) {
+                echo "<br>Tag " . $tag . "<br>";
+                $select_q = "SELECT 1 FROM asset_info WHERE asset_tag = :tag AND asset_status = 'In Service'";
+                $select_stmt = $dbh->prepare($select_q);
+                $select_stmt->execute([":tag" => $tag]);
+                if ($select_stmt->rowCount() === 1) {
+                    $update_q = "UPDATE asset_info SET asset_status = 'Disposed' WHERE asset_tag = :tag";
+                    $update_stmt = $dbh->prepare($update_q);
+                    $update_stmt->execute([":tag" => $tag]);
+                }
             }
         }
         $update_kuali = "UPDATE kuali_table SET psr_time = :time";
