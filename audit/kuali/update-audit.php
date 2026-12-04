@@ -36,6 +36,17 @@ try {
         as $index => $asset
     ) {
 
+        $tag = trim(
+            (string)(
+                $asset['Tag Number'] ??
+                ''
+            )
+        );
+
+        if ($tag === '') {
+            continue;
+        }
+
         $checkDisposed = "
             SELECT
                 asset_status
@@ -79,17 +90,6 @@ try {
                 true
             )
         ) {
-            continue;
-        }
-
-        $tag = trim(
-            (string)(
-                $asset['Tag Number'] ??
-                ''
-            )
-        );
-
-        if ($tag === '') {
             continue;
         }
 
