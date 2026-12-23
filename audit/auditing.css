@@ -271,6 +271,11 @@
   font-weight: 600;
 }
 
+.transferred {
+  color: #59017c;
+  font-weight: 600;
+}
+
 /* Updated extra status to CSUB primary blue */
 .extra {
   color: #003594;

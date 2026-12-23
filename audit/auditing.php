@@ -465,8 +465,13 @@ try {
                         $seen[$rawTag] = true;
 
                         $descr = htmlspecialchars($row["Descr"] ?? "");
-                        $match = (isset($row['Tag Status']) && $row['Tag Status'] === 'Found') ? "found" : "not-found";
-                        $match = (isset($row['Tag Status']) && $row['Tag Status'] === 'Extra') ? "extra" : $match;
+                        $status = $row['Tag Status'] ?? 'Not Found';
+                        $match = match ($status) {
+                            'Found'       => 'found',
+                            'Extra'       => 'extra',
+                            'Transferred' => 'transferred',
+                            default       => 'not-found'
+                        };
 
                         $found_tag = (isset($row['Tag Status']) && $row['Tag Status'] !== '') ? "Found" : "";
                         $found_room = isset($row["Found Room Tag"]) ? $row["Found Room Tag"] : "";
