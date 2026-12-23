@@ -67,7 +67,7 @@ try {
                 $asset_dept_id === $dept_id
             ) {
                 // If the 'extra' asset is in the current department, change its status it in the audit
-                $_SESSION['data'][$index]['Tag Status'] = 'Transferred';
+                $_SESSION['data'][$index]['Tag Status'] = 'transferred';
                 continue;
             } else {
                 continue;
