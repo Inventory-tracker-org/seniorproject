@@ -1021,7 +1021,7 @@ keyBy: ID
             }
             $tags = $edge['node']['data']['JZ-q3J19dw']['data'];
             foreach ($tags as $index => $data) {
-                $tag = $data['data']['RxpLOF3XrE'];
+                $tag = trim($data['data']['RxpLOF3XrE']) ?? trim($data['data']['zJGJVVXac9g']['data']['RxpLOF3XrE']) ?? '';
                 if ($tag === '' || $tag === 'N/A' || $tag === 'NA' || $tag === NULL) {
                     echo "<br>Tag field empty<br>";
                     continue;
