@@ -465,7 +465,7 @@ try {
                         $seen[$rawTag] = true;
 
                         $descr = htmlspecialchars($row["Descr"] ?? "");
-                        $status = $row['Tag Status'] ?? 'Not Found';
+                        $status = $row['Tag Status'] ?? 'not-found';
                         $match = match ($status) {
                             'Found'       => 'found',
                             'Extra'       => 'extra',
@@ -537,7 +537,7 @@ try {
             <td><button onclick='deleteAsset("${row["Tag Number"]}")' class='delete' id=${row["Tag Number"]} value=${row["Tag Number"]} name='delete'>&#215;</button></td>
             <td class=${match}>${300 + index + 1}</td>
                 <td class=${match}>${row["Tag Number"]}</td>
-                <td class=${match}>${row["Tag Status"]}</td>
+                <td class=${match}>${match}</td>
                 <td class=${match}>${row["Descr"]}</td>
                 <td>${row["Serial ID"]}</td>
                 <td>${row["Location"]}</td>
