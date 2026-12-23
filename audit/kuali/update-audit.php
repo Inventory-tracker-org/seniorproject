@@ -35,22 +35,9 @@ try {
         $_SESSION['data']
         as $index => $asset
     ) {
-        $status =
-            (string)(
-                $asset['Tag Status'] ??
-                ''
-            );
+        $status = (string)($asset['Tag Status'] ?? '');
 
-        if (
-            in_array(
-                $status,
-                [
-                    'Found',
-                    'Extra'
-                ],
-                true
-            )
-        ) {
+        if ($status === 'Found' || $status === 'Transferred') {
             continue;
         }
 
@@ -64,6 +51,29 @@ try {
         if ($tag === '') {
             continue;
         }
+
+        $checkDept = "
+            SELECT
+                dept_id
+            FROM asset_info
+            WHERE asset_tag = :tag
+            LIMIT 1";
+        $stmt = $dbh->prepare($checkDept);
+        $stmt->execute([':tag' => $tag]);
+        $asset_dept_id = $stmt->fetchColumn();
+
+        if ($asset['Tag Status'] === 'Extra') {
+            if (
+                $asset_dept_id === $dept_id
+            ) {
+                // If the 'extra' asset is in the current department, change its status it in the audit
+                $_SESSION['data'][$index]['Tag Status'] = 'Transferred';
+                continue;
+            } else {
+                continue;
+            }
+        }
+
 
         $checkDisposed = "
             SELECT

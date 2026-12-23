@@ -209,6 +209,7 @@ function asset_layout($result, $header_true, $row_num)
                         <input type="text" id="is_found" name="is_found" value="<?= $is_found ?>">
                         <option value="found">Found</option>
                         <option value="not-found">Not Found</option>
+                        <option value="transferred">Transferred</option>
                         <label for="notes">Notes:</label>
                         <input type="text" id="notes" name="notes" value="<?= $notes ?>">
                         <br>
