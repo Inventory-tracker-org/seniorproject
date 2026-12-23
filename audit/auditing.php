@@ -526,8 +526,13 @@ try {
                     continue;
                 }
 
-                match = (row['Tag Status'] !== 'undefined' && row['Tag Status'] === 'Found') ? "found" : "not-found";
-                match = (row['Tag Status'] !== 'undefined' && row['Tag Status'] === 'Extra') ? "extra" : match;
+                const statusMap = {
+                    'Found': 'found',
+                    'Extra': 'extra',
+                    'Transferred': 'transferred'
+                };
+
+                const match = statusMap[row['Tag Status']] ?? 'not-found';
                 tr.innerHTML = `
             <td><button onclick='deleteAsset("${row["Tag Number"]}")' class='delete' id=${row["Tag Number"]} value=${row["Tag Number"]} name='delete'>&#215;</button></td>
             <td class=${match}>${300 + index + 1}</td>
